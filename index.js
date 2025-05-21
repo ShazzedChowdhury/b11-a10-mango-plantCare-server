@@ -31,6 +31,26 @@ async function run() {
     const plantColl = client.db("plantDB").collection("plants")
 
 
+    app.get('/recent-plants', async(req, res) => {
+        const now = new Date();
+        const last24HoursAgo =  new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const query = {
+            plantAddedAt: { $gte: last24HoursAgo }
+        };
+
+        const result = await plantColl.find(query).sort({ plantAddedAt: -1 }).toArray();
+
+        res.send(result)
+    })
+
+    app.post('/plants', async(req, res) => {
+        const formData = {
+            ...req.body,
+            plantAddedAt: new Date()
+        }
+        const result = await plantColl.insertOne(formData);
+        res.send(result)
+    })
 
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
