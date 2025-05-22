@@ -30,18 +30,21 @@ async function run() {
     await client.connect();
     const plantColl = client.db("plantDB").collection("plants")
 
+    app.get("/recent-plants", async (req, res) => {
+      const now = new Date();
+      const last24HoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const query = {
+        plantAddedAt: { $gte: last24HoursAgo },
+      };
 
-    app.get('/recent-plants', async(req, res) => {
-        const now = new Date();
-        const last24HoursAgo =  new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const query = {
-            plantAddedAt: { $gte: last24HoursAgo }
-        };
+      const result = await plantColl
+        .find(query)
+        .sort({ plantAddedAt: -1 })
+        .toArray();
 
-        const result = await plantColl.find(query).sort({ plantAddedAt: -1 }).toArray();
+      res.send(result);
+    });
 
-        res.send(result)
-    })
 
     app.post('/plants', async(req, res) => {
         const formData = {
