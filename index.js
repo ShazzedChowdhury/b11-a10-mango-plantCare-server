@@ -36,15 +36,11 @@ async function run() {
     })
 
     app.get("/recent-plants", async (req, res) => {
-      const now = new Date();
-      const last24HoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-      const query = {
-        plantAddedAt: { $gte: last24HoursAgo },
-      };
 
       const result = await plantColl
-        .find(query)
+        .find()
         .sort({ plantAddedAt: -1 })
+        .limit(8)
         .toArray();
 
       res.send(result);
