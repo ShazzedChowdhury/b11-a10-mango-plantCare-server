@@ -1,5 +1,5 @@
 require("dotenv").config();
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const express = require("express");
 const cors = require("cors");
 const app = express();
@@ -30,6 +30,11 @@ async function run() {
     await client.connect();
     const plantColl = client.db("plantDB").collection("plants")
 
+    app.get('/all-plants', async(req, res) => {
+        const result = await plantColl.find().toArray();
+        res.send(result)
+    })
+
     app.get("/recent-plants", async (req, res) => {
       const now = new Date();
       const last24HoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
@@ -52,6 +57,15 @@ async function run() {
             plantAddedAt: new Date()
         }
         const result = await plantColl.insertOne(formData);
+        res.send(result)
+    })
+
+    app.get('/all-plants/:id', async(req, res) => {
+        const query = {
+            _id: new ObjectId(req.params.id)
+        }
+
+        const result = await plantColl.findOne(query);
         res.send(result)
     })
 
