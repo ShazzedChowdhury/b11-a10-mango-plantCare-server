@@ -77,6 +77,13 @@ async function run() {
         res.send(result)
     })
 
+    //delete a sepecific data 
+    app.delete('/my-plants/:id', async(req, res) => {
+        const result = await plantColl.deleteOne({ _id: new ObjectId(req.params.id)});
+
+        res.send(result)
+    })
+
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
