@@ -77,7 +77,15 @@ async function run() {
         res.send(result)
     })
 
-    //delete a sepecific data 
+
+    //update a specific data 
+    app.put('/my-plant/:id', async(req, res) => {
+        const filter = { _id: new ObjectId(req.params.id) }
+        const result = await plantColl.updateOne(filter, { $set: req.body })
+        res.send(result)
+    })
+
+    //delete a specific data 
     app.delete('/my-plants/:id', async(req, res) => {
         const result = await plantColl.deleteOne({ _id: new ObjectId(req.params.id)});
 
