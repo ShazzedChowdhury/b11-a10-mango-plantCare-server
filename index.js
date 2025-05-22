@@ -48,7 +48,15 @@ async function run() {
         .toArray();
 
       res.send(result);
-    });
+    })
+
+    app.get('/my-plants/:email', async(req, res) => {
+        const query = {
+          userEmail: req.params.email
+        };
+       const result = await plantColl.find(query).toArray();
+       res.send(result)
+    })
 
 
     app.post('/plants', async(req, res) => {
