@@ -31,7 +31,13 @@ async function run() {
     const plantColl = client.db("plantDB").collection("plants")
 
     app.get('/all-plants', async(req, res) => {
-        const result = await plantColl.find().toArray();
+        const { searchPharams } = req.query;
+        console.log(searchPharams);
+        let query = {};
+        if(searchPharams){
+           query = { careLevel: searchPharams}
+        }
+        const result = await plantColl.find(query).toArray();
         res.send(result)
     })
 
@@ -76,8 +82,11 @@ async function run() {
 
     //update a specific data 
     app.put('/my-plant/:id', async(req, res) => {
+
         const filter = { _id: new ObjectId(req.params.id) }
-        const result = await plantColl.updateOne(filter, { $set: req.body })
+        const result = await plantColl.updateOne(filter, {
+          $set: { ...req.body, lastUpdatedDate: new Date() },
+        });
         res.send(result)
     })
 
